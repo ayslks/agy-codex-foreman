@@ -71,10 +71,10 @@ description: >-
    - 使用 `record --speaker verifier --kind diff_check --title "Diff 核查" --body-file ...` 写入看板。
 2. 由 Antigravity **亲自实跑**验证命令（单元测试、构建、类型检查、lint；涉及前端 UI 则配合 `browser` 子代理打开验证）。
    - 使用 `record --speaker verifier --kind test_run --title "独立测试验证" --body-file ...` 写入看板。
-3. 判定分支：
-   - **未通过且当前轮次 < 3**：整理精确到文件/行号/报错栈的 `feedback.md`，`record` 一条 `verdict`（打回原因），再通过 `run_command` 异步执行 `resume --job-id "<job_id>" --feedback-file "<feedback.md路径>"`（同一 `thread_id` 保留完整上下文定向返修）。
-   - **已达返修上限（3 轮）或存在架构/需求歧义**：停止自动返修，`record` 一条 `verdict`（待用户裁决），将卡点、已尝试修复与可选方案清晰汇报给用户。
-   - **全部通过**：`record --speaker verifier --kind verdict --title "验收通过" --body-file ...`。
+3. 判定分支（`kind=verdict` 时**务必显式传递 `--verdict`**，指挥台只认显式字段，不靠猜正文）：
+   - **未通过且当前轮次 < 3**：整理精确到文件/行号/报错栈的 `feedback.md`，调 `record --speaker verifier --kind verdict --verdict rework --set-status reworking --title "打回返修" --body-file ...`，再通过 `run_command` 异步执行 `resume --job-id "<job_id>" --feedback-file "<feedback.md路径>"`（同一 `thread_id` 保留完整上下文定向返修）。
+   - **已达返修上限（3 轮）或存在架构/需求歧义**：停止自动返修，调 `record --speaker verifier --kind verdict --verdict needs_user --set-status needs_user --title "需要你拍板" --body-file ...`，将卡点、已尝试修复与可选方案清晰汇报给用户。
+   - **全部通过**：调 `record --speaker verifier --kind verdict --verdict pass --set-status passed --title "验收通过" --body-file ...`。
 
 ## 第 5 步：交付汇报
 

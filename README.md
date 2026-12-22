@@ -5,29 +5,30 @@
 ![Node 20+](https://img.shields.io/badge/Node-20%2B-green.svg)
 ![Antigravity Plugin](https://img.shields.io/badge/Antigravity-MCP%20App%20Plugin-4A5BB0.svg)
 
-让 **Antigravity** 担任「架构师 / 项目经理 / 独立验收官」，实时指挥本机已登录的 **OpenAI Codex（`codex-cli 0.179+`）** 执行开发任务，并在 Antigravity 右侧边栏内置一块 **瑞士排版 × Q 版双角色对话流「Codex 指挥台」**，全程 0 额外模型 Token 实时直播双方沟通、命令动作条、代码 Diff 与多轮返修验收。
+让 **Antigravity** 担任「架构师 / 项目经理 / 独立验收官」，实时指挥本机已登录的 **OpenAI Codex（`codex-cli 0.179+`）** 执行开发任务，并在 Antigravity 右侧边栏内置一块高可读、低噪点的 **「Codex 施工进度台」**，打开一眼就知道**到哪一步、球在谁手里、过没过**。
 
 ---
 
 ## 实机演示
 
-| 暖白纸感 · 双方沟通与折叠动作条 | 炭墨暗色 · 动态模型与思考强度选择器 | 炭墨暗色 · 独立验收 Diff 抽屉 |
+| 浅色模式 · 四段流程轨 + 工单/回执卡 | 深色模式 · 打回印章 + 底部上弹模型/思考面板 | 深色模式 · 分文件折叠与双列行号 Diff 抽屉 |
 | :---: | :---: | :---: |
-| <img src="docs/images/demo-light.png" alt="暖白纸感对话流" width="280" /> | <img src="docs/images/demo-dark-selector.png" alt="炭墨暗色模型与思考强度选择器" width="280" /> | <img src="docs/images/demo-dark-diff.png" alt="炭墨暗色 Diff 抽屉" width="280" /> |
+| <img src="docs/images/demo-light.png" alt="浅色模式流程轨与结构化工单卡" width="280" /> | <img src="docs/images/demo-dark-selector.png" alt="深色模式验收印章与模型思考选择器" width="280" /> | <img src="docs/images/demo-dark-diff.png" alt="深色模式分文件双列行号 Diff 抽屉" width="280" /> |
 
-> 面板右上角自带 **`示例`** 与 **`◐`** 按钮，安装完成后无需消耗任何 Codex 额度即可直接预览完整对话流、动态表情切换与 Diff 抽屉。
+> 点右上角 **`⋯` → `看示例`**（空状态可直接点 **`看示例`**），无需消耗任何 Codex 额度即可体验完整流程轨、结构化工单/回执/验收印章、模型与思考强度面板和 Diff 抽屉。
 
 ---
 
 ## 核心特性
 
+- **一眼看清的「四段流程轨」**：顶部单行精简控制栏 + **派单 → 施工 → 验收 → 通过** 流程轨（`360×720` 极窄侧栏下顶部高度仅 ~95px）；返修时指示条自动从「验收」平滑回退至「施工」，超时/急停/异常退出/待拍板同时给出明确文字标注。
 - **零轮询自动唤醒闭环**：长任务通过 `codex_runner.py` 走 Antigravity 后台命令托管，执行完成自动唤醒进入验收，彻底避开 MCP 超时与死循环轮询 Token 浪费。
-- **0 模型 Token 实时指挥台（MCP App）**：右侧边栏（`aux_pane`）与左侧全局栏（`global`）原生渲染；所有增量拉取、Diff 查看、模型切换与急停均走 `visibility: ["app"]` 工具，对模型完全隐藏，刷新一千次也不消耗 1 个 Token。
-- **动态模型与思考强度选项按钮**：自动读取本机 `~/.codex/models_cache.json` 中的全部可见模型与各模型支持的思考档位（如 `low` / `medium` / `high` / `xhigh` / `max` / `ultra` / `persistent`），切模型自动适配可用档位并安全回落默认值；选择持久化到 `%LOCALAPPDATA%\codex-orchestrator\prefs.json`（绝不篡改 `~/.codex/config.toml`），下次派单与返修自动生效。
-- **零信任独立验收 + 多轮定向返修**：每次派单强制要求 Codex 输出结构化 JSON 回执（`--output-schema`），默认启用 `-s workspace-write` 与 Git `--worktree` 隔离；验收不通过时沿用原 `thread_id` 调用 `codex exec resume` 保留上下文定向返修（上限 3 轮）。
-- **瑞士排版 × Q 版动态表情对话流**：随 Antigravity 明暗主题自动切换暖白纸感与炭墨暗色；内嵌 8 张高清压缩 WebP 场景头像（指挥派单 / 放大镜审核 / 鼓腮打回 / 开心通过 / 敲代码 / 思考 / 捧卷交卷 / 汗颜报错），连续命令与文件变更自动归拢为紧凑折叠动作条。
-- **跨平台零外部 Python 依赖**：核心引擎与 MCP 服务端仅使用 Python 3.11+ 标准库；Windows 下自动动态定位 Microsoft Store 版 Codex Desktop 内置最新版 `codex.exe`（规避商店自动更新目录变动及旧版 `.sandbox-bin` 副本）。
-- **可选副屏浏览器看板**：运行 `codex_runner.py serve` 即可在 `127.0.0.1` 通过 SSE 实时推送到副屏浏览器，复用同一份单文件前端并带 CSRF 头校验。
+- **0 模型 Token 实时指挥台 + 增量渲染**：右侧边栏（`aux_pane`）与左侧全局栏（`global`）原生渲染，所有拉取、Diff 查看、模型切换与急停均走 `visibility: ["app"]` 工具（0 模型 Token）；增量 DOM 补丁渲染保证新消息到达时**已展开详情不收起、滚动条不跳动**。
+- **显式验收结论与结构化卡片**：`codex_runner.py record --verdict {pass,rework,needs_user}` 显式写入验收结论（彻底杜绝正则误判），配一枚一次性落章动效的「通过 / 打回 / 待拍板」印章；施工单按目标/禁改/自测分段展示，Codex 回执直接解析 `meta.report` 展示改动文件与带 `✓`/`✗` 标记的自测命令；连续动作静默合并为无边框单行动作条，仅在失败时标红展开。
+- **底部上弹动态模型与思考强度面板**：自动读取 `~/.codex/models_cache.json` 全部可见模型与各自支持的思考档位（`low` / `medium` / `high` / `xhigh` / `max` / `ultra` / `persistent`），切换模型自动适配档位并安全回落默认值；持久化至 `%LOCALAPPDATA%\codex-orchestrator\prefs.json`（不篡改 `~/.codex/config.toml`），下次派单与返修自动生效。
+- **高对比度配色、克制动效与无障碍**：冷混凝土灰白（`#F3F5F7`）与深炭（`#14171C`）双主题，全界面文字对比度 ≥ 4.8；执行中仅保留打字点 1 处循环动画，急停二次确认带 4 秒底边倒计时条，完整支持 `:focus-visible` 与 `prefers-reduced-motion`。
+- **分文件双列行号 Diff 抽屉**：右侧滑入滑出，顶部文件快跳芯片 + 按文件折叠 + 双列等宽行号 + `max-content` 连续高亮（横向滚动不截断增删底色）。
+- **零外部 Python 依赖 + 副屏模式**：核心引擎与 MCP 服务端仅依赖 Python 3.11+ 标准库；Windows 动态寻址 Store 版 Codex Desktop 最新 `codex.exe`；支持 `codex_runner.py serve` 启动 `127.0.0.1` SSE 副屏网页。
 
 ---
 
@@ -91,13 +92,13 @@ cd agy-codex-foreman
 
 ## 使用方式
 
-1. **在指挥台挑好模型与思考强度（可选）**：打开右侧边栏「Codex 指挥台」，点顶部 **模型** / **思考** 选项按钮（默认沿用 `~/.codex/config.toml`）。
+1. **在指挥台挑好模型与思考强度（可选）**：打开右侧边栏「Codex 指挥台」，点底部输入框上方的 **模型 · 思考 ▴** 按钮弹出选项面板（默认沿用 `~/.codex/config.toml`）。
 2. **在聊天中派单给 Codex**：直接对 Antigravity 说：
    > 「让 Codex 帮我在 `<项目路径>` 实现 XXX，你出方案、监工并验收」
 3. **实时围观与干预**：
-   - Antigravity 会自动打开「Codex 指挥台」、下发结构化施工单并后台派单。
-   - 右侧边栏实时滚动双方沟通、折叠动作条与 Token/耗时统计。
-   - 点 **`Diff`** 查看红绿代码改动；发现跑偏点 **`急停`**（二次点击确认，安全终止进程树并保留 `thread_id`）；或在底部输入框直接发补充要求插话。
+   - Antigravity 会自动打开「Codex 指挥台」、下发结构化工单并后台派单，顶部流程轨随进度实时滑动。
+   - 右侧边栏实时滚动双方沟通、静默动作条与验收印章；沙箱、Token、会话 ID 等次要信息收纳在右上角 **`⋯`** 菜单中。
+   - 点 **`Diff`** 打开右侧滑入抽屉按文件核对双列行号改动；发现跑偏点 **`急停`**（4 秒底条倒计时二次确认，安全终止进程树并保留 `thread_id`）；或在底部输入框直接插话。
 4. **副屏浏览器盯盘（可选）**：
    ```powershell
    $env:PYTHONUTF8 = "1"
@@ -116,7 +117,7 @@ cd agy-codex-foreman
 | `prefs` | 查看或更新持久化模型与思考强度（`--model` / `--reasoning-effort` / `--reset`） |
 | `run` | 采集 Git 基线快照、启动 `codex exec --json --output-schema` 并实时写 `transcript.jsonl` |
 | `resume` | 沿用原 `thread_id` 调用 `codex exec resume` 发送打回返修或纠偏指令 |
-| `record` | 向 `transcript.jsonl` 写入 Antigravity / 独立验收官 / 用户事件与状态更新 |
+| `record` | 向 `transcript.jsonl` 写入 Antigravity / 验收官 / 用户事件（支持 `--verdict {pass,rework,needs_user}` 与 `--set-status`） |
 | `status` | 查看指定 `job_id` 的实时元数据与最近 N 条时间轴事件 |
 | `inspect` | 生成独立验收包（`effective_cwd`、`changed_files`、`diff_stat`、`diff.patch`、结构化报告） |
 | `cancel` | 校验 PID 为 `codex.exe` 后终止进程树并保留 `thread_id` |

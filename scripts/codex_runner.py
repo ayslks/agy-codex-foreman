@@ -748,7 +748,7 @@ def _extract_file_change_info(item: dict[str, Any]) -> tuple[str, str]:
     return summary, "\n".join(lines)
 
 
-def _format_report_body(text: str) -> tuple[str, str] | None:
+def _parse_report_obj(text: str) -> tuple[str, str, dict[str, Any]] | None:
     stripped = text.strip()
     if not (stripped.startswith("{") and stripped.endswith("}")):
         return None
@@ -771,7 +771,7 @@ def _format_report_body(text: str) -> tuple[str, str] | None:
     risks = obj.get("open_risks") or []
     if risks:
         lines.append("\n遗留风险：\n" + "\n".join(f"- {r}" for r in risks))
-    return f"回执报告 ({obj.get('status')})", "\n".join(lines)
+    return f"回执报告 ({obj.get('status')})", "\n".join(lines), obj
 
 
 def _handle_codex_event(job_dir: Path, round_num: int, ev: dict[str, Any], meta_ref: dict[str, Any]) -> None:
@@ -888,9 +888,9 @@ def _handle_codex_event(job_dir: Path, round_num: int, ev: dict[str, Any], meta_
         elif itype == "agent_message":
             text = (item.get("text") or "").strip()
             if text:
-                parsed = _format_report_body(text)
+                parsed = _parse_report_obj(text)
                 if parsed:
-                    title, body = parsed
+                    title, body, report_obj = parsed
                     append_event(
                         job_dir,
                         speaker="codex",
@@ -899,6 +899,7 @@ def _handle_codex_event(job_dir: Path, round_num: int, ev: dict[str, Any], meta_
                         body=body,
                         round_num=round_num,
                         upsert_key=ukey,
+                        meta={"report": report_obj},
                     )
                 else:
                     append_event(
@@ -1396,6 +1397,11 @@ def cmd_record(args: argparse.Namespace) -> int:
     job_dir = job_dir_for(args.job_id)
     meta = read_meta(job_dir)
     body = _read_prompt_file(args.body_file) if args.body_file else (args.body or "")
+    extra: dict[str, Any] = {}
+    if args.set_status:
+        extra["status_override"] = args.set_status
+    if args.verdict:
+        extra["verdict"] = args.verdict
     entry = append_event(
         job_dir,
         speaker=args.speaker,
@@ -1403,7 +1409,7 @@ def cmd_record(args: argparse.Namespace) -> int:
         title=args.title,
         body=body,
         round_num=int(meta.get("round") or 0),
-        meta={"status_override": args.set_status} if args.set_status else {},
+        meta=extra,
     )
     if args.set_status:
         update_meta(job_dir, lambda m: (m.__setitem__("status", args.set_status), m.__setitem__("phase", args.title[:100])))
@@ -1663,6 +1669,7 @@ def build_parser() -> argparse.ArgumentParser:
     srec.add_argument("--title", required=True)
     srec.add_argument("--body", default="")
     srec.add_argument("--body-file")
+    srec.add_argument("--verdict", choices=["pass", "rework", "needs_user"], help="Explicit acceptance verdict for kind=verdict")
     srec.add_argument("--set-status", choices=["running", "awaiting_review", "reworking", "passed", "needs_user", "failed", "cancelled", "timeout"])
     srec.set_defaults(func=cmd_record)
 

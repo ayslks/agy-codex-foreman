@@ -43,11 +43,15 @@ def check_ui_bundle() -> None:
         "monitor_get_prefs",
         "monitor_set_prefs",
         "sendMessage",
-        "modelTrigger",
+        "prefsBtn",
         "effortGroup",
         "round-divider",
         "action-strip",
         "/api/prefs",
+        "prefers-reduced-motion",
+        "focus-visible",
+        "max-content",
+        'id="rail"',
         'viewBox="0 0 40 40"',
     ):
         assert tok in html, f"Missing expected token in monitor.html: {tok}"
@@ -212,7 +216,7 @@ def main() -> int:
         assert r1["round"] == 1 and r1["status"] == "awaiting_review" and "calc.py" in r1["changed_files"]
 
         subprocess.run(
-            [sys.executable, str(RUNNER), "record", "--job-id", "e2e-001", "--speaker", "verifier", "--kind", "verdict", "--title", "第1轮打回返修", "--body", "page < 1 需抛 ValueError", "--set-status", "reworking"],
+            [sys.executable, str(RUNNER), "record", "--job-id", "e2e-001", "--speaker", "verifier", "--kind", "verdict", "--verdict", "rework", "--title", "第1轮打回返修", "--body", "page < 1 需抛 ValueError", "--set-status", "reworking"],
             env=env, capture_output=True, text=True, encoding="utf-8", check=True,
         )
         subprocess.run([sys.executable, str(RUNNER), "prefs", "--model", "gpt-6.3-astra", "--reasoning-effort", "high"], env=env, capture_output=True, text=True, encoding="utf-8", check=True)
@@ -225,6 +229,12 @@ def main() -> int:
             ).stdout
         )
         assert r2["round"] == 2 and r2["usage"]["input_tokens"] == 2400
+
+        # Explicitly record pass verdict with body mentioning "打回" to confirm meta.verdict is stored explicitly
+        subprocess.run(
+            [sys.executable, str(RUNNER), "record", "--job-id", "e2e-001", "--speaker", "verifier", "--kind", "verdict", "--verdict", "pass", "--title", "验收通过", "--body", "上一轮打回的问题已修复，全部绿灯", "--set-status", "passed"],
+            env=env, capture_output=True, text=True, encoding="utf-8", check=True,
+        )
 
         calls = [json.loads(ln) for ln in argv_log.read_text(encoding="utf-8").splitlines()]
         assert calls[0][calls[0].index("-m") + 1] == "gpt-6-luna"
@@ -241,6 +251,10 @@ def main() -> int:
         )
         assert st["meta"]["title"] == "新增中文兼容测试的 paginate 函数"
         assert any(e["kind"] == "note" and "mock config warning" in e["body"] for e in st["recent_events"])
+        rep_evs = [e for e in st["recent_events"] if e["kind"] == "report"]
+        assert rep_evs and isinstance(rep_evs[0].get("meta", {}).get("report"), dict), "missing structured meta.report"
+        verdicts = [e.get("meta", {}).get("verdict") for e in st["recent_events"] if e["kind"] == "verdict"]
+        assert verdicts == ["rework", "pass"], f"unexpected explicit verdicts: {verdicts}"
         c_done = subprocess.run([sys.executable, str(RUNNER), "cancel", "--job-id", "e2e-001"], env=env, capture_output=True, text=True, encoding="utf-8")
         assert c_done.returncode == 1
         print("[PASS] multi-round run -> record -> resume -> inspect -> cancel guard")
