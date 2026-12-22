@@ -1,0 +1,18 @@
+# Dependencies & build caches
+ui/src/node_modules/
+ui/src/package-lock.json
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# OS & editors
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+.vscode/
+.idea/

@@ -1,0 +1,7 @@
+{
+  "name": "codex-orchestrator",
+  "description": "让 Antigravity 实时指挥本机 Codex（codex-cli 0.179+）执行任务、零轮询自动唤醒验收、多轮返修，并在右侧边栏实时观看双方沟通进度与切换模型/思考强度。",
+  "author": "ayslks",
+  "homepage": "https://github.com/ayslks/agy-codex-foreman",
+  "repository": "https://github.com/ayslks/agy-codex-foreman"
+}
